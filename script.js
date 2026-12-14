@@ -143,6 +143,49 @@ addEventListener('keydown', e => {
   }
 });
 
+/* Glitch: moving the cursor over the ASCII heats nearby characters. They flicker through random glyphs,
+   then cool and settle back to normal in about 1 second after the cursor stops. */
+function initGlitch() {
+  if (reduce) return;
+  const pre = $('#ascii'), text = pre.textContent, spans = [];
+  pre.textContent = '';
+  for (const ch of text) {
+    if (ch === '\n' || ch === ' ') { pre.append(ch); continue; }
+    const s = document.createElement('span'); s.textContent = ch; pre.append(s); spans.push({s, ch, heat: 0});
+  }
+  const G = '01#@%&*+=<>/\\|[]{}█▓▒░', TICK = 55, FADE = 1000;  // FADE = ms for full heat to cool
+  let mx = -9999, my = -9999, lastMove = -1e9, running = false, last = 0;
+  function frame(t) {
+    if (t - last >= TICK) {
+      last = t;
+      const moving = t - lastMove < 150;
+      const R = (spans[0].s.getBoundingClientRect().width || 8) * 6;
+      let busy = moving;
+      for (const it of spans) {
+        if (moving) {
+          const r = it.s.getBoundingClientRect();
+          const d = Math.hypot(r.left + r.width / 2 - mx, r.top + r.height / 2 - my);
+          if (d < R) it.heat = Math.max(it.heat, 1 - 0.7 * d / R);
+        }
+        if (it.heat > 0) {
+          it.heat -= TICK / FADE * (0.4 + Math.random() * 1.2);
+          if (it.heat > 0) {
+            busy = true;
+            it.s.textContent = Math.random() < Math.min(1, it.heat * 1.3) ? G[Math.random() * G.length | 0] : it.ch;
+          } else { it.heat = 0; it.s.textContent = it.ch; }
+        }
+      }
+      if (!busy) { running = false; return; }
+    }
+    requestAnimationFrame(frame);
+  }
+  addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY; lastMove = performance.now();
+    if (!running) { running = true; requestAnimationFrame(frame); }
+  }, {passive: true});
+  document.addEventListener('mouseleave', () => { lastMove = -1e9; });
+}
+
 /* Boot: ASCII prints row by row, then the rest prints in order. */
 (function boot() {
   const pre = $('#ascii'), items = [...document.querySelectorAll('.boot'), ...btns];
@@ -153,10 +196,10 @@ addEventListener('keydown', e => {
   items.forEach(el => el.style.visibility = 'hidden');
   (function printAscii() {
     if (r < rows.length) { pre.textContent += (r ? '\n' : '') + rows[r++]; setTimeout(printAscii, 60); }
-    else items.forEach((el, k) => setTimeout(() => {
+    else { initGlitch(); items.forEach((el, k) => setTimeout(() => {
       el.style.visibility = 'visible'; scramble(el, 380);
       if (k === items.length - 1) openFromHash();
-    }, k * 110));
+    }, k * 110)); }
   })();
 })();
 
