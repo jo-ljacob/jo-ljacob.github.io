@@ -1,372 +1,167 @@
-/* ============================================
-   PROJECT DATA
-   Media is hardcoded per project. type is
-   'image' or 'video'; src is the full path.
-   ============================================ */
+/* ===== EDIT HERE =====
+   Media path: media/<folder>/1 = video, media/<folder>/2, 3, ... = photos.
+   The loader tries each extension below, and stops at the first missing photo number. */
+const VIDEO_EXT = ['mp4', 'mov', 'webm', 'm4v', 'ogv', 'mkv', 'MP4', 'MOV'];
+const IMAGE_EXT = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG'];
 
-const PROJECTS = {
-  1: {
-    name: "Lunar Excavator Robot",
-    media: [
-      { type: "video", src: "media/lunar/1.mp4",  label: "Lunar Excavator Robot — 1" },
-      { type: "image", src: "media/lunar/2.png",  label: "Lunar Excavator Robot — 2" },
-      { type: "image", src: "media/lunar/3.jpg",  label: "Lunar Excavator Robot — 3" },
-      { type: "image", src: "media/lunar/4.jpg",  label: "Lunar Excavator Robot — 4" },
-      { type: "image", src: "media/lunar/5.jpg",  label: "Lunar Excavator Robot — 5" },
-      { type: "image", src: "media/lunar/6.jpeg", label: "Lunar Excavator Robot — 6" },
-      { type: "image", src: "media/lunar/7.png",  label: "Lunar Excavator Robot — 7" },
-      { type: "image", src: "media/lunar/8.png",  label: "Lunar Excavator Robot — 8" },
-      { type: "image", src: "media/lunar/9.jpg",  label: "Lunar Excavator Robot — 9" },
-    ],
-  },
-  2: {
-    name: "Hip Exoskeleton",
-    media: [
-      { type: "video", src: "media/exo/1.mov", label: "Hip Exoskeleton — 1" },
-      { type: "image", src: "media/exo/2.png", label: "Hip Exoskeleton — 2" },
-      { type: "image", src: "media/exo/3.jpg", label: "Hip Exoskeleton — 3" },
-      { type: "image", src: "media/exo/4.png", label: "Hip Exoskeleton — 4" },
-      { type: "image", src: "media/exo/5.jpg", label: "Hip Exoskeleton — 5" },
-      { type: "image", src: "media/exo/6.png", label: "Hip Exoskeleton — 6" },
-      { type: "image", src: "media/exo/7.png", label: "Hip Exoskeleton — 7" },
-    ],
-  },
-  3: {
-    name: "Combat Robot",
-    media: [
-      { type: "video", src: "media/combat/1.mp4",  label: "Combat Robot — 1" },
-      { type: "image", src: "media/combat/2.jpg",  label: "Combat Robot — 2" },
-      { type: "image", src: "media/combat/3.png",  label: "Combat Robot — 3" },
-      { type: "image", src: "media/combat/4.jpg",  label: "Combat Robot — 4" },
-      { type: "image", src: "media/combat/5.jpg",  label: "Combat Robot — 5" },
-      { type: "image", src: "media/combat/6.png",  label: "Combat Robot — 6" },
-      { type: "image", src: "media/combat/7.jpeg", label: "Combat Robot — 7" },
-    ],
-  },
-  4: {
-    name: "FRC Robot",
-    media: [
-      { type: "image", src: "media/first/1.png", label: "FRC Robot — 1" },
-      { type: "image", src: "media/first/2.jpg", label: "FRC Robot — 2" },
-      { type: "image", src: "media/first/3.jpg", label: "FRC Robot — 3" },
-    ],
-  },
-};
+const PROJECTS = [
+  {name: 'Autonomous Lunar Rover', folder: 'lunar',  dates: '2025 – 2026', role: 'Excavation Team Member', details: "Contributed to CMU Moon Miners' lunar excavation rover for the NASA Lunabotics Competition, focusing on the mechanical design of its excavation subsystem. Took ownership of the bucket excavator from initial concepts through prototyping, testing, and final manufacturing, developing a design that improved material collection performance and helped the team earn the Best Presentation Award for a Rookie Team in 2026."},
+  {name: 'Automatic Motorized Vise', folder: 'vise',  dates: '2026 – 2026', role: 'Electrical and Controls Lead', details: 'Designed and built an automated vise intended to make workpiece clamping more accessible for individuals with hand and wrist tendinitis. Developed the complete electromechanical system, combining custom control software, motorized actuation, and multiple sensors to regulate clamping force and position while maintaining user control and operational safety.'},
+  {name: 'Hip Exoskeleton', folder: 'exo',     dates: '2025 – 2026', role: 'Undergraduate Researcher', details: "Worked on developing wearable assistive technology designed to improve mobility and support natural human movement at CMU's MetaMobility Lab. Contributed to both the software and mechanical development of hip exoskeletons, from processing sensor data and developing gait-prediction methods to redesigning physical components for better ergonomics, alignment, and weight."},
+  {name: 'Combat Robot', folder: 'combat',     dates: '2025 – 2026', role: 'Mechanical Lead', details: 'Initiated and managed the development of a new beetleweight combat robot project within CMU Combat Robotics. Directed the mechanical development of a 3 lb undercutter, bringing together custom chassis design, material selection, weapon engineering, and manufacturing to create a robot built for competition in the National Havoc Robot League.'},
+  {name: 'FRC Robot', folder: 'frc',           dates: '2021 – 2024', role: 'Electrical and Controls Lead', details: 'Served as a controls leader for FRC Team 5123, overseeing the development of robot software and electrical control systems. Led a team of student programmers and worked on autonomous navigation, sensor integration, and motion control, helping the team win the 2023 FRC NYC Regional Championship.'}
+];
+/* ===== END EDIT ===== */
 
-const CROSSFADE_MS = 400; // keep in sync with .carousel-track transition
+const $ = s => document.querySelector(s);
+const list = $('#list'), right = $('#right'), detail = $('#detail'), empty = $('#empty'), hint = $('#hint');
+const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const canHover = () => matchMedia('(hover:hover) and (min-width:769px)').matches;
+const isMobile = () => matchMedia('(max-width:768px)').matches;
+const GL = '01#@%&*+=<>/\\|[]{}';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const slug = p => p.name.toLowerCase().replace(/\s+/g, '-');
 
-/* ============================================
-   STATE
-   ============================================ */
-
-let selectedProject = 1; // changes ONLY on click; drives .active
-let shownProject    = 1; // what's currently on screen (selected or hovered)
-let activeIndex = 0;
-let media = PROJECTS[selectedProject].media;
-
-let hoverTimeout = null;
-let isCrossfading = false;
-
-/* ---- two stacked carousel layers ---- */
-
-const viewport = document.querySelector(".carousel-viewport");
-const trackA = document.getElementById("carousel-track");
-const trackB = document.createElement("div");
-trackB.className = "carousel-track hidden";
-viewport.appendChild(trackB);
-
-let activeTrack = trackA;
-
-const projectNav = document.querySelector(".project-nav");
-const projectLinks = document.querySelectorAll(".project-link");
-const hamburger = document.getElementById("hamburger");
-const mobileMenu = document.getElementById("mobile-menu");
-
-function isMobile() {
-  return window.matchMedia("(max-width: 768px)").matches;
-}
-
-/* ============================================
-   VIDEO ELEMENT — muted + looping + autoplay
-   ============================================ */
-
-function createVideo(item, slide) {
-  const video = document.createElement("video");
-
-  // Set attributes BEFORE src so the browser picks them up on first load.
-  video.muted = true;                             // JS property (what browsers actually check)
-  video.loop = true;
-  video.autoplay = true;
-  video.playsInline = true;
-  video.preload = "auto";
-  video.setAttribute("muted", "");                // attribute fallback
-  video.setAttribute("autoplay", "");
-  video.setAttribute("loop", "");
-  video.setAttribute("playsinline", "");          // modern iOS
-  video.setAttribute("webkit-playsinline", "");   // legacy iOS
-
-  video.addEventListener("error", () => showPlaceholder(slide, item.label));
-
-  // Explicit play() — autoplay attribute alone is unreliable for
-  // elements inserted into the DOM after the page has loaded.
-  const tryPlay = () => {
-    const p = video.play();
-    if (p && typeof p.catch === "function") p.catch(() => {});
-  };
-  video.addEventListener("loadeddata", tryPlay);
-  video.addEventListener("canplay", tryPlay);
-
-  video.src = item.src;
-  return video;
-}
-
-/* ============================================
-   RENDER
-   ============================================ */
-
-function buildSlides(targetTrack) {
-  targetTrack.innerHTML = "";
-
-  if (!media.length) {
-    const slide = document.createElement("div");
-    slide.className = "slide";
-    slide.style.transform = "translate(-50%, -50%)";
-    showPlaceholder(slide, "no media found");
-    targetTrack.appendChild(slide);
-    return;
-  }
-
-  media.forEach((item, i) => {
-    const slide = document.createElement("div");
-    slide.className = "slide";
-    slide.dataset.index = i;
-
-    if (item.type === "video") {
-      slide.appendChild(createVideo(item, slide));
-    } else {
-      const img = document.createElement("img");
-      img.src = item.src;
-      img.alt = item.label;
-      img.addEventListener("error", () => showPlaceholder(slide, item.label));
-      slide.appendChild(img);
-    }
-
-    slide.addEventListener("click", () => {
-      if (isCrossfading) return;
-      if (i !== activeIndex) {
-        activeIndex = i;
-        updatePositions();
+/* Terminal scramble: each text node resolves left to right from random glyphs. */
+function scramble(root, dur = 450, delay = 0) {
+  if (reduce) return;
+  const nodes = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) if (w.currentNode.nodeValue.trim()) nodes.push([w.currentNode, w.currentNode.nodeValue]);
+  nodes.forEach(([n]) => n.nodeValue = n.nodeValue.replace(/\S/g, ' '));
+  const t0 = performance.now() + delay;
+  (function tick(now) {
+    const p = Math.max(0, Math.min(1, (now - t0) / dur));
+    nodes.forEach(([n, o]) => {
+      let out = '';
+      for (let i = 0; i < o.length; i++) {
+        const c = o[i];
+        out += (c === ' ' || c === '\n') ? c : (i / o.length < p ? c : (now < t0 ? ' ' : GL[Math.random() * GL.length | 0]));
       }
+      n.nodeValue = out;
     });
-
-    targetTrack.appendChild(slide);
-  });
-
-  updatePositions(targetTrack);
+    if (p < 1) requestAnimationFrame(tick); else nodes.forEach(([n, o]) => n.nodeValue = o);
+  })(performance.now());
 }
 
-function showPlaceholder(slide, label) {
-  slide.innerHTML = "";
-  const span = document.createElement("span");
-  span.className = "placeholder-label";
-  span.textContent = label;
-  slide.appendChild(span);
-}
-
-/* ============================================
-   POSITIONING
-   ============================================ */
-
-function updatePositions(targetTrack = activeTrack) {
-  const slides = targetTrack.querySelectorAll(".slide");
-  const mobile = isMobile();
-  const spacing = mobile
-    ? window.innerHeight * 0.42
-    : window.innerWidth * 0.26;
-  const count = media.length;
-
-  slides.forEach((slide, i) => {
-    let offset = i - activeIndex;
-    offset = ((offset % count) + count) % count;
-    if (offset > count / 2) offset -= count;
-
-    const abs = Math.abs(offset);
-    const scale = Math.max(1 - abs * 0.22, 0.4);
-    const opacity = Math.max(1 - abs * 0.3, 0.15);
-    const shift = offset * spacing;
-
-    slide.style.transform = mobile
-      ? `translate(-50%, -50%) translateY(${shift}px) scale(${scale})`
-      : `translate(-50%, -50%) translateX(${shift}px) scale(${scale})`;
-    slide.style.opacity = opacity;
-    slide.style.zIndex = 100 - abs;
-    slide.style.pointerEvents = abs > 3 ? "none" : "auto";
-  });
-}
-
-/* ============================================
-   NAVIGATION
-   ============================================ */
-
-function goTo(index) {
-  const count = media.length;
-  if (!count || isCrossfading) return;
-  activeIndex = ((index % count) + count) % count;
-  updatePositions();
-}
-
-function showProject(id) {
-  if (id === shownProject || isCrossfading) return;
-
-  const incomingTrack = activeTrack === trackA ? trackB : trackA;
-  const outgoingTrack = activeTrack;
-
-  isCrossfading = true;
-  shownProject = id;
-  activeIndex = 0;
-  media = PROJECTS[id].media;
-
-  buildSlides(incomingTrack);
-
-  void incomingTrack.offsetWidth;
-
-  incomingTrack.classList.remove("hidden");
-  outgoingTrack.classList.add("hidden");
-
-  setTimeout(() => {
-    // Removing from the DOM stops playback on browsers that don't
-    // auto-pause detached media elements.
-    outgoingTrack.querySelectorAll("video").forEach((v) => v.pause());
-    outgoingTrack.innerHTML = "";
-    activeTrack = incomingTrack;
-    isCrossfading = false;
-  }, CROSSFADE_MS + 20);
-}
-
-/* ============================================
-   MOBILE MENU
-   ============================================ */
-
-function closeMobileMenu() {
-  mobileMenu.classList.remove("open");
-  hamburger.classList.remove("open");
-  hamburger.setAttribute("aria-expanded", "false");
-}
-
-function toggleMobileMenu() {
-  const isOpen = mobileMenu.classList.toggle("open");
-  hamburger.classList.toggle("open", isOpen);
-  hamburger.setAttribute("aria-expanded", String(isOpen));
-  hamburger.blur();
-}
-
-hamburger.addEventListener("click", toggleMobileMenu);
-
-/* ============================================
-   EVENTS
-   ============================================ */
-
-projectLinks.forEach((link) => {
-  const id = Number(link.dataset.project);
-
-  link.addEventListener("click", () => {
-    selectedProject = id;
-    projectLinks.forEach((l) => {
-      l.classList.toggle("active", Number(l.dataset.project) === selectedProject);
-    });
-    showProject(id);
-    closeMobileMenu();
-  });
-
-  link.addEventListener("mouseenter", () => {
-    if (isMobile()) return;
-
-    clearTimeout(hoverTimeout);
-
-    if (id === shownProject) return;
-
-    hoverTimeout = setTimeout(() => {
-      if (id !== shownProject && !isCrossfading) showProject(id);
-    }, 150);
-  });
+/* Menu */
+const DOTS = '.'.repeat(120);
+PROJECTS.forEach((p, i) => {
+  const li = document.createElement('li');
+  li.innerHTML = `<button class="proj" data-i="${i}"><span class="n">${esc(p.name)}</span><span class="dots">${DOTS}</span><span class="dt">${esc(p.dates)}</span></button>`;
+  list.appendChild(li);
 });
+const btns = [...document.querySelectorAll('.proj')];
+let selected = -1, shown = -1;
 
-projectNav.addEventListener("mouseleave", () => {
-  if (isMobile()) return;
-
-  clearTimeout(hoverTimeout);
-
-  if (shownProject === selectedProject) return;
-
-  hoverTimeout = setTimeout(() => {
-    if (shownProject !== selectedProject && !isCrossfading) {
-      showProject(selectedProject);
+/* Find photos 2, 3, ... by trying each extension; stop at the first missing number. */
+const photoCache = {};
+function probe(url) {
+  return new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = url; });
+}
+async function findPhotos(folder, onFound, stillShown) {
+  if (photoCache[folder]) { photoCache[folder].forEach(onFound); return; }
+  const found = [];
+  for (let n = 2; ; n++) {
+    let hit = null;
+    for (const ext of IMAGE_EXT) {
+      const url = `media/${folder}/${n}.${ext}`;
+      if (await probe(url)) { hit = url; break; }
     }
-  }, 150);
-});
-
-let wheelLocked = false;
-viewport.addEventListener(
-  "wheel",
-  (e) => {
-    e.preventDefault();
-    if (wheelLocked) return;
-
-    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if (Math.abs(delta) < 8) return;
-
-    wheelLocked = true;
-    goTo(activeIndex + (delta > 0 ? 1 : -1));
-    setTimeout(() => (wheelLocked = false), 350);
-  },
-  { passive: false }
-);
-
-let touchStartX = null;
-let touchStartY = null;
-
-viewport.addEventListener(
-  "touchstart",
-  (e) => {
-    touchStartX = e.touches[0].clientX;
-    touchStartY = e.touches[0].clientY;
-  },
-  { passive: true }
-);
-
-viewport.addEventListener(
-  "touchmove",
-  (e) => {
-    e.preventDefault();
-  },
-  { passive: false }
-);
-
-viewport.addEventListener("touchend", (e) => {
-  if (touchStartX === null || touchStartY === null) return;
-
-  const endX = e.changedTouches[0].clientX;
-  const endY = e.changedTouches[0].clientY;
-  const delta = isMobile() ? touchStartY - endY : touchStartX - endX;
-
-  if (Math.abs(delta) > 30) {
-    goTo(activeIndex + (delta > 0 ? 1 : -1));
+    if (!hit) break;
+    found.push(hit);
+    if (stillShown()) onFound(hit);
+    if (!stillShown()) { /* keep scanning is cheap, but stop caching partial lists */ return; }
   }
+  photoCache[folder] = found;
+}
 
-  touchStartX = null;
-  touchStartY = null;
+function render(i) {
+  if (i === shown) return;
+  shown = i;
+  const p = PROJECTS[i];
+  const srcs = VIDEO_EXT.map(e => `<source src="media/${p.folder}/1.${e}">`).join('');
+  detail.innerHTML =
+    `<video class="media" autoplay loop muted playsinline preload="auto">${srcs}</video>` +
+    `<div class="tbl"><div class="t"><b>${esc(p.name)}</b><span class="role">${esc(p.role)}</span></div><div class="d">${p.details.split(/(?<=[.!?])\s+/).map(s => `<p>${esc(s)}</p>`).join('')}</div></div>` +
+    `<div class="photos"></div>`;
+  detail.classList.add('on'); empty.style.display = 'none';
+  right.scrollTop = 0;
+  const v = detail.querySelector('video');
+  v.addEventListener('error', () => {}, true);
+  v.querySelectorAll('source').forEach(s => s.addEventListener('error', () => {
+    if (s === v.querySelector('source:last-child')) v.remove();
+  }));
+  scramble(detail.querySelector('.tbl'), 500);
+  const box = detail.querySelector('.photos');
+  findPhotos(p.folder, url => {
+    const img = document.createElement('img');
+    img.className = 'media'; img.src = url; img.alt = `${p.name} photo`;
+    box.appendChild(img);
+  }, () => shown === i);
+}
+function clear() { shown = -1; detail.classList.remove('on'); detail.innerHTML = ''; empty.style.display = ''; }
+function mark() { btns.forEach((b, i) => b.classList.toggle('sel', i === selected)); }
+function select(i) {
+  selected = i; mark(); render(i); hint.style.display = 'none';
+  if (isMobile()) right.classList.add('open');
+  history.replaceState(null, '', '#' + encodeURIComponent(slug(PROJECTS[i])));
+}
+function closeMobile() { right.classList.remove('open'); }
+
+btns.forEach((b, i) => {
+  b.addEventListener('click', () => select(i));
+  b.addEventListener('mouseenter', () => { if (canHover()) render(i); });
+  b.addEventListener('focus', () => { if (canHover()) render(i); });
+  b.addEventListener('mouseleave', () => { if (canHover()) selected >= 0 ? render(selected) : clear(); });
+});
+$('#close').addEventListener('click', closeMobile);
+$('#resume').addEventListener('click', e => { if (e.currentTarget.getAttribute('href') === '#') e.preventDefault(); });
+/* Lightbox */
+const lb = $('#lb'), lbm = $('#lbm');
+function openLb(el) {
+  lbm.innerHTML = '';
+  let n;
+  if (el.tagName === 'VIDEO') {
+    n = document.createElement('video');
+    n.src = el.currentSrc || (el.querySelector('source') || {}).src;
+    n.controls = true; n.autoplay = true; n.loop = true; n.playsInline = true;
+  } else { n = document.createElement('img'); n.src = el.src; n.alt = el.alt; }
+  lbm.appendChild(n); lb.hidden = false;
+}
+function closeLb() { lb.hidden = true; lbm.innerHTML = ''; }
+detail.addEventListener('click', e => { const m = e.target.closest('.media'); if (m) openLb(m); });
+$('#lbx').addEventListener('click', closeLb);
+lb.addEventListener('click', e => { if (e.target === lb || e.target === lbm) closeLb(); });
+
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !lb.hidden) { closeLb(); return; }
+  if (e.key === 'Escape') { closeMobile(); selected = -1; mark(); clear(); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const d = e.key === 'ArrowDown' ? 1 : -1, cur = btns.indexOf(document.activeElement);
+    btns[(cur < 0 ? (selected < 0 ? (d > 0 ? 0 : btns.length - 1) : selected + d) : cur + d + btns.length) % btns.length].focus();
+  }
 });
 
-document.addEventListener("keydown", (e) => {
-  if (e.key === "ArrowRight" || e.key === "ArrowDown") goTo(activeIndex + 1);
-  if (e.key === "ArrowLeft" || e.key === "ArrowUp") goTo(activeIndex - 1);
-});
+/* Boot: ASCII prints row by row, then the rest prints in order. */
+(function boot() {
+  const pre = $('#ascii'), items = [...document.querySelectorAll('.boot'), ...btns];
+  const rows = pre.textContent.split('\n'); let r = 0;
+  document.documentElement.style.setProperty('--aw', Math.max(...rows.map(x => x.trimEnd().length)) + 'ch');
+  if (reduce) { openFromHash(); return; }
+  pre.textContent = '';
+  items.forEach(el => el.style.visibility = 'hidden');
+  (function printAscii() {
+    if (r < rows.length) { pre.textContent += (r ? '\n' : '') + rows[r++]; setTimeout(printAscii, 60); }
+    else items.forEach((el, k) => setTimeout(() => {
+      el.style.visibility = 'visible'; scramble(el, 380);
+      if (k === items.length - 1) openFromHash();
+    }, k * 110));
+  })();
+})();
 
-window.addEventListener("resize", updatePositions);
-
-/* ============================================
-   INIT
-   ============================================ */
-
-media = PROJECTS[selectedProject].media;
-buildSlides(activeTrack);
+function openFromHash() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  const i = PROJECTS.findIndex(p => slug(p) === h);
+  if (i >= 0) select(i);
+}

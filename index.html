@@ -1,97 +1,51 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>joel jacob</title>
-
-<!-- Favicon / web app icons -->
+<meta charset="utf-8">
+<title>Joel Jacob Portfolio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/png" href="/media/favicon-96x96.png" sizes="96x96" />
 <link rel="icon" type="image/svg+xml" href="/media/favicon.svg" />
 <link rel="shortcut icon" href="/media/favicon.ico" />
 <link rel="apple-touch-icon" sizes="180x180" href="/media/apple-touch-icon.png" />
 <link rel="manifest" href="/media/site.webmanifest" />
-
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<nav class="navbar">
-  <!-- Desktop: single-line ascii art. Replace with your own; keep the <pre> tag. -->
-  <pre class="logo logo-desktop" aria-label="Name">
-     __    ______    ______    __              __    ______    ______    ______    ______    
-    /\ \  /\  __ \  /\  ___\  /\ \            /\ \  /\  __ \  /\  ___\  /\  __ \  /\  == \   
-   _\_\ \ \ \ \/\ \ \ \  __\  \ \ \____      _\_\ \ \ \  __ \ \ \ \____ \ \ \/\ \ \ \  __<   
-  /\_____\ \ \_____\ \ \_____\ \ \_____\    /\_____\ \ \_\ \_\ \ \_____\ \ \_____\ \ \_____\ 
-  \/_____/  \/_____/  \/_____/  \/_____/    \/_____/  \/_/\/_/  \/_____/  \/_____/  \/_____/                                                                                            
-  </pre>
-
-  <!-- Mobile: same art split into two stacked, left-justified lines so it fits the width. -->
-  <div class="logo logo-mobile" aria-label="Name">
-    <pre class="logo-mobile-line">
-       __    ______    ______    __
-      /\ \  /\  __ \  /\  ___\  /\ \  
-     _\_\ \ \ \ \/\ \ \ \  __\  \ \ \____
-    /\_____\ \ \_____\ \ \_____\ \ \_____\
-    \/_____/  \/_____/  \/_____/  \/_____/</pre>
-    <pre class="logo-mobile-line">
-       __    ______    ______    ______    ______    
-      /\ \  /\  __ \  /\  ___\  /\  __ \  /\  == \   
-     _\_\ \ \ \  __ \ \ \ \____ \ \ \/\ \ \ \  __<   
-    /\_____\ \ \_\ \_\ \ \_____\ \ \_____\ \ \_____\ 
-    \/_____/  \/_/\/_/  \/_____/  \/_____/  \/_____/      
-    </pre>
-  </div>
-
-  <!-- Desktop nav: project names on top, resume/email/linkedin stacked bottom-right -->
-  <div class="nav-right">
-    <ul class="project-nav">
-      <li class="project-link active" data-project="1">Lunar Excavator Robot</li>
-      <li class="divider">|</li>
-      <li class="project-link" data-project="2">Hip Exoskeleton</li>
-      <li class="divider">|</li>
-      <li class="project-link" data-project="3">Combat Robot</li>
-      <li class="divider">|</li>
-      <li class="project-link" data-project="4">FRC Robot</li>
-    </ul>
-
-    <div class="footer-links">
-      <a class="footer-link" href="Joel_Jacob_Resume.pdf" download>Resume ↓</a>
-      <a class="footer-link" href="mailto:joelj@andrew.cmu.edu">joelj[at]andrew.cmu.edu ↗</a>
-      <a class="footer-link" href="https://linkedin.com/in/joeljacob2006" target="_blank" rel="noopener">in/joeljacob2006 ↗</a>
-    </div>
-  </div>
-
-  <!-- Mobile: hamburger toggle, sits in the space freed by the split ascii art -->
-  <button class="hamburger" id="hamburger" aria-label="menu" aria-expanded="false" aria-controls="mobile-menu">
-    <span></span>
-    <span></span>
-    <span></span>
-  </button>
-</nav>
-
-<!-- Mobile full-screen menu: projects + resume/email/linkedin -->
-<div class="mobile-menu" id="mobile-menu">
-  <ul class="mobile-project-nav">
-    <li class="project-link active" data-project="1">Lunar Excavator Robot</li>
-    <li class="project-link" data-project="2">Hip Exoskeleton</li>
-    <li class="project-link" data-project="3">Combat Robot</li>
-    <li class="project-link" data-project="4">FRC Robot</li>
-  </ul>
-
-  <div class="mobile-footer-links">
-    <a class="footer-link" href="Joel_Jacob_Resume.pdf" download>Resume ↓</a>
-    <a class="footer-link" href="mailto:joelj@andrew.cmu.edu">joelj[at]andrew.cmu.edu ↗</a>
-    <a class="footer-link" href="https://linkedin.com/in/joeljacob2006" target="_blank" rel="noopener">in/joeljacob2006 ↗</a>
-  </div>
+<div id="app">
+  <main id="left">
+<pre id="ascii" aria-label="JOEL JACOB">                                            ,──,    
+         ,───._      ,────..             ,───.'│    
+       .── ─.' ╲    ╱   ╱   ╲      ,───,.│   │ :    
+       │    │   :  ╱   .     :   ,'  .' │:   : │    
+       :    ;   │ .   ╱   ;.  ╲,───.'   ││   ' :    
+       :        │.   ;   ╱  ` ;│   │   .';   ; '    
+       │    :   :;   │  ; ╲ ; │:   :  │─,'   │ │__  
+       :         │   :  │ ; │ ':   │  ;╱││   │ :.'│ 
+       │    ;   │.   │  ' ' ' :│   :   .''   :    ; 
+   ___ l         '   ;  ╲; ╱  ││   │  │─,│   │  .╱  
+ ╱    ╱╲    J   : ╲   ╲  ',  ╱ '   :  ;╱│;   : ;    
+╱  ..╱  `..─    ,  ;   :    ╱  │   │    ╲│   ,╱     
+╲    ╲         ;    ╲   ╲ .'   │   :   .''───'      
+ ╲    ╲      ,'      `───`     │   │ ,'             
+  "───....──'                  `────'               </pre>
+    <h1 class="tagline boot">MECHANICAL ENGINEERING STUDENT @ CARNEGIE MELLON</h1>
+    <h2 class="label boot">Projects</h2>
+    <ul id="list"></ul>
+    <p class="hint boot" id="hint">&gt; hover or tap a project. arrows + enter also work.</p>
+    <div class="grow"></div>
+    <footer class="boot"><a href="Joel_Jacob_Resume.pdf" target="_blank" rel="noopener noreferrer" id="resume">Resume ↓</a><a href="mailto:joelj@andrew.cmu.edu">Email ↗</a><a href="https://www.linkedin.com/in/joeljacob2006/" target="_blank" rel="noopener">Linkedin ↗</a></footer>
+  </main>
+  <aside id="right" aria-live="polite">
+    <button id="close">[esc] ← back</button>
+    <div id="empty" class="cur">&gt; LOADING PROJECTS </div>
+    <article id="detail"></article>
+  </aside>
 </div>
-
-<main class="carousel-viewport">
-  <div class="carousel-track" id="carousel-track">
-    <!-- Slides are injected by script.js based on the PROJECTS data below -->
-  </div>
-</main>
-
+<div id="lb" role="dialog" aria-modal="true" aria-label="Enlarged media" hidden>
+  <button id="lbx" aria-label="Close">×</button>
+  <div id="lbm"></div>
+</div>
 <script src="script.js"></script>
 </body>
 </html>
