@@ -164,4 +164,5 @@ function openFromHash() {
   const h = decodeURIComponent(location.hash.slice(1));
   const i = PROJECTS.findIndex(p => slug(p) === h);
   if (i >= 0) select(i);
+  else if (!isMobile()) select(0);
 }
