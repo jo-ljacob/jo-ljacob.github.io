@@ -45,14 +45,14 @@ footer a{padding:0 .6ch;opacity:var(--low)}
 footer a:hover{opacity:1;box-shadow:inset 0 0 0 1px var(--fg)}
 
 /* RIGHT: body font, normal case */
-#right,#right *{font-family:var(--body);text-transform:none}
+#right,#right *{font-family:var(--body);text-transform:none;font-size:calc(var(--fs)*.9)}
 #right{height:100%;overflow-y:auto;position:relative;background:var(--bg)}
 #close{display:none}
 #empty{padding:var(--u) 0 0;opacity:.55}
 #detail{display:none}
 #detail.on{display:block}
 .media{width:100%;height:auto;display:block;margin-bottom:var(--u)}
-.tbl{display:grid;grid-template-columns:2fr 3fr;margin-bottom:var(--u)}
+.tbl{display:grid;grid-template-columns:1fr 2fr;margin-bottom:var(--u)}
 .tbl .d{padding-right:var(--u)}
 .tbl .d p{margin-bottom:.6em}
 .tbl .d p:last-child{margin-bottom:0}
